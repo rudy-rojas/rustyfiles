@@ -100,25 +100,42 @@ fn get_dwm_interval() -> Result<Duration> {
     let interval = retrieve_duration(timing_info.qpcRefreshPeriod, *QPC_TICKS_PER_SECOND);
     // Check for interval values that are impossibly low. A 29 microsecond
     // interval was seen (from a qpcRefreshPeriod of 60).
-    if interval < VSYNC_INTERVAL_THRESHOLD {
-        Ok(retrieve_duration(
-            timing_info.rateRefresh.uiDenominator as u64,
-            timing_info.rateRefresh.uiNumerator as u64,
-        ))
-    } else {
-        Ok(interval)
+    if interval >= VSYNC_INTERVAL_THRESHOLD {
+        return Ok(interval);
     }
+    let interval = retrieve_duration(
+        timing_info.rateRefresh.uiDenominator as u64,
+        timing_info.rateRefresh.uiNumerator as u64,
+    );
+    // rustyfiles: a VMware display on Windows 10 build 10240 reports neither a refresh period nor a refresh rate; a zero
+    // interval would make the vsync thread spin, so the caller's 60 Hz default is used instead.
+    anyhow::ensure!(interval >= VSYNC_INTERVAL_THRESHOLD, "DWM reports no refresh rate");
+    Ok(interval)
 }
 
+/// `counts` ticks of a clock running at `ticks_per_second`, zero for a clock of zero.
+/// WHY NOT TICKS PER MICROSECOND: the refresh-rate fallback passes a rate such as 60/1 here, whose ticks per microsecond
+/// round down to zero and divided by zero (a crash at start on Windows 10 build 10240 in VMware).
 #[inline]
 fn retrieve_duration(counts: u64, ticks_per_second: u64) -> Duration {
-    let ticks_per_microsecond = ticks_per_second / 1_000_000;
-    Duration::from_micros(counts / ticks_per_microsecond)
+    if ticks_per_second == 0 {
+        return Duration::ZERO;
+    }
+    Duration::from_micros((counts as u128 * 1_000_000 / ticks_per_second as u128) as u64)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn durations_from_a_refresh_rate_and_a_zero_clock() {
+        assert_eq!(retrieve_duration(1, 60), Duration::from_micros(16_666));
+        assert_eq!(retrieve_duration(1001, 60_000), Duration::from_micros(16_683));
+        assert_eq!(retrieve_duration(166_666, 10_000_000), Duration::from_micros(16_666));
+        assert_eq!(retrieve_duration(0, 0), Duration::ZERO);
+        assert_eq!(retrieve_duration(1, 0), Duration::ZERO);
+    }
 
     #[test]
     fn successful_compositor_wait_reports_native_callback() {
