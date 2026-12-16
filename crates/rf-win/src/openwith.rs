@@ -103,7 +103,7 @@ fn take_pwstr(p: windows::core::PWSTR) -> String {
 /// 1198: the shell's own row draws the app on its coloured plate); a program's or DLL's gives the
 /// resource; a plain image file is decoded. `None`: the menu draws its own icon.
 fn app_icon(location: &str, _index: i32) -> Option<ShellIcon> {
-    let px = (16 * unsafe { windows::Win32::UI::HiDpi::GetDpiForSystem() }.max(96)).div_ceil(96);
+    let px = (16 * unsafe { crate::dpicompat::GetDpiForSystem() }.max(96)).div_ceil(96);
     let bgra = if let Some((family, file)) = package_icon_file(location) {
         crate::dock::iconload::package_unplated_file(&family, &file, px)
     } else {

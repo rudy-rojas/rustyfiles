@@ -637,7 +637,7 @@ pub fn open_run_dialog() -> bool {
     use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTOPRIMARY, MONITORINFO, MonitorFromPoint};
     use windows::Win32::System::Com::CoUninitialize;
     use windows::Win32::System::Threading::GetCurrentThreadId;
-    use windows::Win32::UI::HiDpi::GetDpiForWindow;
+    use crate::dpicompat::{GetDpiForWindow};
     use windows::Win32::UI::WindowsAndMessaging::{
         CallNextHookEx, EnumThreadWindows, GWL_EXSTYLE, GetClassNameW, GetWindowLongW, GetWindowRect, HCBT_ACTIVATE,
         HHOOK, HICON, IsWindowVisible, KillTimer, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SetTimer, SetWindowPos,

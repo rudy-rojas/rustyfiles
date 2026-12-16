@@ -8,11 +8,12 @@ use windows::Win32::Graphics::Dwm::{
 };
 use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallWindowProcW, DefWindowProcW, GCL_STYLE, GWL_EXSTYLE, GWLP_WNDPROC, GetClassLongPtrW, GetWindowLongPtrW, HWND_TOPMOST, IsWindowVisible, MINMAXINFO, SW_HIDE, SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE,
-    SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSENDCHANGING, SWP_NOSIZE, SWP_NOZORDER, SetClassLongPtrW, SetWindowLongPtrW, SetWindowPos, ShowWindow,
+    CallWindowProcW, DefWindowProcW, GCL_STYLE, GWL_EXSTYLE, GWLP_WNDPROC, HWND_TOPMOST, IsWindowVisible, MINMAXINFO, SW_HIDE, SW_SHOWNOACTIVATE, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOOWNERZORDER, SWP_NOSENDCHANGING, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos, ShowWindow,
     WM_DPICHANGED, WM_GETMINMAXINFO, WM_MOUSEACTIVATE, WM_NCCALCSIZE, WM_NCDESTROY, WM_WINDOWPOSCHANGING, WNDPROC, WS_EX_APPWINDOW, WS_EX_NOACTIVATE,
     WS_EX_TOOLWINDOW,
 };
+use crate::longptr::{GetWindowLongPtrW, SetWindowLongPtrW, GetClassLongPtrW, SetClassLongPtrW};
 
 use super::layout::Rect;
 
@@ -364,7 +365,8 @@ mod tests {
         use windows::Win32::Foundation::RECT;
         use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
         use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DestroyWindow, WINDOW_EX_STYLE, WS_CAPTION, WS_CLIPCHILDREN};
-        use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext};
+        use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
+        use crate::dpicompat::{SetThreadDpiAwarenessContext};
         use windows::core::w;
         // The window is made as the dock's are, in a per-monitor-aware thread. The test program itself is not DPI aware, and DWM's
         // frame bounds are not virtualised for such a window: on a display at 150 % they came 1.5 times the rectangle, the rest
@@ -422,8 +424,9 @@ mod tests {
     fn a_change_of_display_keeps_the_rectangle_the_dock_placed() {
         use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
         use windows::Win32::UI::WindowsAndMessaging::{
-            CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_WNDPROC, SendMessageW, SetWindowLongPtrW, WINDOW_EX_STYLE, WS_CAPTION, WS_CLIPCHILDREN,
+            CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_WNDPROC, SendMessageW, WINDOW_EX_STYLE, WS_CAPTION, WS_CLIPCHILDREN,
         };
+        use crate::longptr::{SetWindowLongPtrW};
         use windows::core::w;
 
         /// What a window's own procedure does with `WM_DPICHANGED`: take the suggested rectangle.

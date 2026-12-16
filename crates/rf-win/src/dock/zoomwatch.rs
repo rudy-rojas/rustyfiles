@@ -121,7 +121,8 @@ unsafe extern "system" fn on_event(
     _time: u32,
 ) {
     use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromWindow};
-    use windows::Win32::UI::WindowsAndMessaging::{EVENT_OBJECT_DESTROY, EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_MOVESIZEEND, GWL_STYLE, GetWindowLongPtrW};
+    use windows::Win32::UI::WindowsAndMessaging::{EVENT_OBJECT_DESTROY, EVENT_OBJECT_LOCATIONCHANGE, EVENT_SYSTEM_MOVESIZEEND, GWL_STYLE};
+    use crate::longptr::{GetWindowLongPtrW};
     STATE.with(|s| {
         let mut s = s.borrow_mut();
         let Some(st) = s.as_mut() else { return };
@@ -159,7 +160,8 @@ unsafe extern "system" fn on_event(
 /// The top-level windows that have the maximised bit set now, with their monitors (what the hook is seeded with).
 fn maximized_windows() -> Vec<(isize, isize)> {
     use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromWindow};
-    use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GWL_STYLE, GetWindowLongPtrW};
+    use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GWL_STYLE};
+    use crate::longptr::{GetWindowLongPtrW};
     use windows::core::BOOL;
     unsafe extern "system" fn each(h: HWND, l: LPARAM) -> BOOL {
         let out = unsafe { &mut *(l.0 as *mut Vec<(isize, isize)>) };
@@ -369,7 +371,7 @@ struct Walk {
 /// edge to stand on, a child, a hidden or a minimised window (all from the style that was read already).
 fn is_docked(h: HWND, style: u32, edge: Option<Edge>) -> bool {
     use windows::Win32::Foundation::RECT;
-    use windows::Win32::UI::HiDpi::GetDpiForWindow;
+    use crate::dpicompat::{GetDpiForWindow};
     use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
     const WS_VISIBLE: u32 = 0x1000_0000;
     const WS_MINIMIZE: u32 = 0x2000_0000;
@@ -411,7 +413,8 @@ pub fn pointer() -> Option<(i32, i32, bool)> {
 fn facts_of(h: HWND, walk: &Walk) -> Option<WinFacts> {
     use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
     use windows::Win32::Graphics::Gdi::{MONITOR_DEFAULTTONULL, MonitorFromWindow};
-    use windows::Win32::UI::WindowsAndMessaging::{GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GetClassNameW, GetWindow, GetWindowLongPtrW, GetWindowThreadProcessId, IsIconic, IsWindowVisible};
+    use windows::Win32::UI::WindowsAndMessaging::{GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GetClassNameW, GetWindow, GetWindowThreadProcessId, IsIconic, IsWindowVisible};
+    use crate::longptr::{GetWindowLongPtrW};
     let (monitor, own_pid) = (walk.monitor, walk.pid);
     unsafe {
         let style = GetWindowLongPtrW(h, GWL_STYLE) as u32;

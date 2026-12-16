@@ -243,7 +243,8 @@ pub fn menu_like_styles(style: u32, ex_style: u32) -> bool {
 
 /// Whether `hwnd` is a visible window of the kind a program shows a menu of its own in (see [`menu_like_styles`]).
 pub fn is_menu_like(hwnd: isize) -> bool {
-    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GWL_STYLE, GetWindowLongPtrW, IsWindowVisible};
+    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GWL_STYLE, IsWindowVisible};
+    use crate::longptr::{GetWindowLongPtrW};
     if hwnd == 0 {
         return false;
     }
@@ -260,7 +261,8 @@ pub fn is_menu_like(hwnd: isize) -> bool {
 /// title; Steam's is "Steam"). And a menu takes the foreground BEFORE it is shown: Steam's and another program's (a JUCE popup with
 /// a menu's very styles) were both still hidden when the panel looked, so a test that asked for a visible window saw no menu.
 pub fn is_left_click_menu(hwnd: isize) -> bool {
-    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GWL_STYLE, GetWindowLongPtrW, GetWindowTextLengthW, IsWindow};
+    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GWL_STYLE, GetWindowTextLengthW, IsWindow};
+    use crate::longptr::{GetWindowLongPtrW};
     const WS_EX_APPWINDOW: u32 = 0x0004_0000;
     if hwnd == 0 {
         return false;
@@ -793,9 +795,10 @@ mod tests {
     fn a_panel_moved_to_a_display_of_another_scale_keeps_the_rectangle_it_was_asked_for() {
         use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
         use windows::Win32::UI::WindowsAndMessaging::{
-            CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_WNDPROC, SWP_NOACTIVATE, SWP_NOZORDER, SetWindowLongPtrW, WINDOW_EX_STYLE, WM_DPICHANGED, WS_CAPTION,
+            CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_WNDPROC, SWP_NOACTIVATE, SWP_NOZORDER, WINDOW_EX_STYLE, WM_DPICHANGED, WS_CAPTION,
             WS_CLIPCHILDREN,
         };
+        use crate::longptr::{SetWindowLongPtrW};
         use windows::core::w;
 
         /// What a window's own procedure does with `WM_DPICHANGED`: take the suggested rectangle.

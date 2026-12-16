@@ -121,10 +121,14 @@ pub fn notify(title: &str, body: &str) {
     post(Cmd::Notify { title: title.to_string(), body: body.to_string() });
 }
 
-fn copy_into(dst: &mut [u16], s: &str) {
-    let v: Vec<u16> = s.encode_utf16().take(dst.len() - 1).collect();
+/// `s` as a NUL-terminated wide string in an array the size of `dst`. By value: on 32-bit x86 `NOTIFYICONDATAW` is packed, and
+/// a reference to one of its fields is not allowed.
+fn copy_into<const N: usize>(dst: [u16; N], s: &str) -> [u16; N] {
+    let mut dst = dst;
+    let v: Vec<u16> = s.encode_utf16().take(N - 1).collect();
     dst[..v.len()].copy_from_slice(&v);
     dst[v.len()] = 0;
+    dst
 }
 
 fn app_icon() -> HICON {
@@ -156,7 +160,7 @@ fn ensure_icon(hwnd: HWND, tooltip: &str) -> bool {
     nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP | NIF_SHOWTIP;
     nid.uCallbackMessage = WM_TRAY;
     nid.hIcon = app_icon();
-    copy_into(&mut nid.szTip, tooltip);
+    nid.szTip = copy_into(nid.szTip, tooltip);
     unsafe {
         if Shell_NotifyIconW(NIM_ADD, &nid).as_bool() {
             nid.Anonymous.uVersion = NOTIFYICON_VERSION_4;
@@ -188,7 +192,7 @@ fn run_commands(hwnd: HWND) {
                 if !ensure_icon(hwnd, &tip) {
                     let mut nid = base(hwnd);
                     nid.uFlags = NIF_TIP | NIF_SHOWTIP;
-                    copy_into(&mut nid.szTip, &tip);
+                    nid.szTip = copy_into(nid.szTip, &tip);
                     unsafe {
                         let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
                     }
@@ -203,8 +207,8 @@ fn run_commands(hwnd: HWND) {
                 let mut nid = base(hwnd);
                 nid.uFlags = NIF_INFO;
                 nid.dwInfoFlags = NIIF_INFO | NIIF_RESPECT_QUIET_TIME;
-                copy_into(&mut nid.szInfoTitle, &title);
-                copy_into(&mut nid.szInfo, &body);
+                nid.szInfoTitle = copy_into(nid.szInfoTitle, &title);
+                nid.szInfo = copy_into(nid.szInfo, &body);
                 unsafe {
                     let _ = Shell_NotifyIconW(NIM_MODIFY, &nid);
                 }

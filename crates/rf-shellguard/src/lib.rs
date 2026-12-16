@@ -33,6 +33,7 @@ pub mod tbfakes;
 pub mod tbmodel;
 pub mod tbwork;
 pub mod win;
+pub(crate) mod dpicompat;
 pub mod winro;
 
 #[cfg(test)]

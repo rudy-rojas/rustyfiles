@@ -613,8 +613,12 @@ mod tests {
         assert_eq!(off::BALLOON_ICON + 4, off::END);
         assert_eq!(off::END, 956);
         assert_eq!(PAYLOAD_LEN, 964);
-        // and against the 64-bit native struct: strings and the fixed words keep their sizes
+        // and against the native struct: the 64-bit one on a 64-bit build (strings and the fixed words keep their sizes); on the
+        // 32-bit x86 build the native struct IS the 32-bit handle layout
+        #[cfg(target_pointer_width = "64")]
         assert_eq!(std::mem::size_of::<windows::Win32::UI::Shell::NOTIFYICONDATAW>(), 976);
+        #[cfg(target_pointer_width = "32")]
+        assert_eq!(std::mem::size_of::<windows::Win32::UI::Shell::NOTIFYICONDATAW>(), off::END);
     }
 
     #[test]

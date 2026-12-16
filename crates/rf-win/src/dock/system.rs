@@ -42,14 +42,15 @@ struct Aware(windows::Win32::UI::HiDpi::DPI_AWARENESS_CONTEXT);
 
 impl Aware {
     fn enter() -> Aware {
-        use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext};
+        use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
+        use crate::dpicompat::{SetThreadDpiAwarenessContext};
         Aware(unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) })
     }
 }
 
 impl Drop for Aware {
     fn drop(&mut self) {
-        use windows::Win32::UI::HiDpi::SetThreadDpiAwarenessContext;
+        use crate::dpicompat::{SetThreadDpiAwarenessContext};
         unsafe {
             SetThreadDpiAwarenessContext(self.0);
         }
@@ -618,7 +619,7 @@ fn direct_decision(tray: isize, pid: u32, use_pause: bool) -> DirectDecision {
     let mut d = windows::Win32::UI::Shell::APPBARDATA { cbSize: size_of::<windows::Win32::UI::Shell::APPBARDATA>() as u32, ..Default::default() };
     // SAFETY: a read-only question; `d` is ours.
     let outcome = unsafe { send_to_explorer(tray, pid, windows::Win32::UI::Shell::ABM_GETTASKBARPOS, &mut d) };
-    let (next, next_paused, decision) = decide_direct(cur, false, Some((outcome, sane_taskbar_rect(&d.rc))));
+    let (next, next_paused, decision) = decide_direct(cur, false, Some((outcome, sane_taskbar_rect(&{ d.rc }))));
     if next != cur {
         if next == 2 {
             log::warn!("dock: Explorer did not answer a toolbar message sent to it directly on this Windows; shell32's own call is used");
@@ -961,7 +962,8 @@ unsafe fn apply_other_bands(system: windows::Win32::Foundation::HWND, ctx: &mut 
 /// which looks at every band then.
 unsafe fn other_bar_window(system: windows::Win32::Foundation::HWND) -> Option<isize> {
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-    use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, GWLP_USERDATA, RegisterClassExW, SetWindowLongPtrW, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP};
+    use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, GWLP_USERDATA, RegisterClassExW, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP};
+    use crate::longptr::{SetWindowLongPtrW};
     use windows::core::w;
     unsafe {
         let hinst = GetModuleHandleW(None).ok()?;
@@ -977,7 +979,8 @@ unsafe fn other_bar_window(system: windows::Win32::Foundation::HWND) -> Option<i
 
 unsafe extern "system" fn other_bar_proc(hwnd: windows::Win32::Foundation::HWND, msg: u32, wp: windows::Win32::Foundation::WPARAM, lp: windows::Win32::Foundation::LPARAM) -> windows::Win32::Foundation::LRESULT {
     use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
-    use windows::Win32::UI::WindowsAndMessaging::{DefWindowProcW, GWLP_USERDATA, GetWindowLongPtrW, PostMessageW};
+    use windows::Win32::UI::WindowsAndMessaging::{DefWindowProcW, GWLP_USERDATA, PostMessageW};
+    use crate::longptr::{GetWindowLongPtrW};
     unsafe {
         // ABN_STATECHANGE 0, ABN_POSCHANGED 1: the taskbar or another toolbar changed. Posted, not sent: Explorer waits for this answer.
         if msg == WM_BAR && wp.0 <= 1 {
@@ -1117,9 +1120,10 @@ fn run(ctx: Box<Ctx>, tx: std::sync::mpsc::Sender<Result<isize, String>>) {
 unsafe extern "system" fn wndproc(hwnd: windows::Win32::Foundation::HWND, msg: u32, wp: windows::Win32::Foundation::WPARAM, lp: windows::Win32::Foundation::LPARAM) -> windows::Win32::Foundation::LRESULT {
     use windows::Win32::Foundation::LRESULT;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CREATESTRUCTW, DefWindowProcW, DeregisterShellHookWindow, DestroyWindow, GWLP_USERDATA, GetWindowLongPtrW, KillTimer, PostQuitMessage, SetTimer, SetWindowLongPtrW, WM_CLOSE, WM_DESTROY,
+        CREATESTRUCTW, DefWindowProcW, DeregisterShellHookWindow, DestroyWindow, GWLP_USERDATA, KillTimer, PostQuitMessage, SetTimer, WM_CLOSE, WM_DESTROY,
         WM_DISPLAYCHANGE, WM_ENDSESSION, WM_NCCREATE, WM_POWERBROADCAST, WM_SETTINGCHANGE, WM_THEMECHANGED, WM_TIMECHANGE, WM_TIMER,
     };
+    use crate::longptr::{GetWindowLongPtrW, SetWindowLongPtrW};
     // WM_DWMCOLORIZATIONCOLORCHANGED
     const WM_DWM_COLOR: u32 = 0x0320;
     // PBT_APMRESUMEAUTOMATIC

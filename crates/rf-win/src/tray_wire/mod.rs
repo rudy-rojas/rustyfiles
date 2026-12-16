@@ -306,8 +306,9 @@ mod tests {
         for h in [0u32, 1, 0x1234_5678, 0x8000_0001, 0xFFFF_FFFF] {
             assert_eq!(narrow_handle(sign_extend_handle(h)), h);
         }
-        // a real 64-bit value keeps only its low 32 bits
-        assert_eq!(narrow_handle(0x1_0000_0042), 0x42);
+        // a real 64-bit value keeps only its low 32 bits (a handle has no high half on 32-bit x86)
+        #[cfg(target_pointer_width = "64")]
+        assert_eq!(narrow_handle(0x1_0000_0042_i64 as isize), 0x42);
     }
 
     #[test]

@@ -47,7 +47,8 @@ use std::time::{Duration, Instant};
 
 use windows::Win32::Foundation::{HANDLE, HWND, LPARAM, RECT};
 use windows::Win32::System::Threading::GetCurrentProcessId;
-use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GCW_ATOM, GetClassLongPtrW, GetPropW, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, RemovePropW, SetPropW};
+use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GCW_ATOM, GetPropW, GetWindowRect, GetWindowThreadProcessId, IsIconic, IsWindowVisible, RemovePropW, SetPropW};
+use crate::longptr::{GetClassLongPtrW};
 use windows::core::{BOOL, w};
 
 use super::geom::Rc;

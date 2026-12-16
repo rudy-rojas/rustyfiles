@@ -192,8 +192,10 @@ fn processes() -> Vec<(u32, String)> {
     out
 }
 
-/// A 64-bit process's working folder: PEB, then its parameters, then `CurrentDirectory.DosPath` (offsets of 64-bit Windows,
-/// unchanged since Vista). `None` when the process can't be read.
+/// A process's working folder: PEB, then its parameters, then `CurrentDirectory.DosPath` (offsets unchanged since Vista). The
+/// offsets and the pointer size are this build's: a 64-bit build reads 64-bit processes, the 32-bit x86 build (Windows 10 LTSC 2015)
+/// the 32-bit ones a 32-bit Windows runs. (It read 8 bytes into a 4-byte pointer there, past the variable, before.) `None` when the
+/// process can't be read.
 fn working_folder(pid: u32) -> Option<String> {
     #[repr(C)]
     #[derive(Default)]
@@ -205,6 +207,12 @@ fn working_folder(pid: u32) -> Option<String> {
         pid: usize,
         parent: usize,
     }
+    // PEB.ProcessParameters, RTL_USER_PROCESS_PARAMETERS.CurrentDirectory.DosPath (Length, then Buffer)
+    #[cfg(target_pointer_width = "64")]
+    const OFF: (usize, usize, usize) = (0x20, 0x38, 0x40);
+    #[cfg(target_pointer_width = "32")]
+    const OFF: (usize, usize, usize) = (0x10, 0x24, 0x28);
+    const PTR: usize = std::mem::size_of::<usize>();
     // SAFETY: plain reads of another process's memory into buffers of the given sizes; the handle is closed here.
     unsafe {
         let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ, false, pid).ok()?;
@@ -219,11 +227,11 @@ fn working_folder(pid: u32) -> Option<String> {
                 return None;
             }
             let mut params = 0usize;
-            if !read(b.peb + 0x20, &mut params as *mut _ as *mut _, 8) || params == 0 {
+            if !read(b.peb + OFF.0, &mut params as *mut _ as *mut _, PTR) || params == 0 {
                 return None;
             }
             let (mut len, mut buf) = (0u16, 0usize);
-            if !read(params + 0x38, &mut len as *mut _ as *mut _, 2) || !read(params + 0x40, &mut buf as *mut _ as *mut _, 8) || len == 0 || len % 2 != 0 || buf == 0 {
+            if !read(params + OFF.1, &mut len as *mut _ as *mut _, 2) || !read(params + OFF.2, &mut buf as *mut _ as *mut _, PTR) || len == 0 || len % 2 != 0 || buf == 0 {
                 return None;
             }
             let mut text = vec![0u16; (len / 2) as usize];

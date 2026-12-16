@@ -2,9 +2,10 @@
 
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::WindowsAndMessaging::{
-    GWL_EXSTYLE, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
+    GWL_EXSTYLE, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos,
     WS_EX_TOPMOST,
 };
+use crate::longptr::{GetWindowLongPtrW};
 
 /// Keeps the window above all non-topmost windows ("compact overlay" / always on top).
 pub fn set_topmost(hwnd: isize, on: bool) -> windows::core::Result<()> {
@@ -217,7 +218,8 @@ pub fn set_round_corners(hwnd: isize) {
 /// it and minimizes with it, like the owner's own dialog.
 pub fn set_owner(hwnd: isize, owner: isize) {
     use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{GWLP_HWNDPARENT, SetWindowLongPtrW};
+    use windows::Win32::UI::WindowsAndMessaging::{GWLP_HWNDPARENT};
+    use crate::longptr::{SetWindowLongPtrW};
     unsafe {
         SetWindowLongPtrW(HWND(hwnd as *mut _), GWLP_HWNDPARENT, owner);
     }
@@ -484,7 +486,8 @@ pub fn place_behind(hwnd: isize, behind: isize) {
 
 /// Makes a popup window click-through (`WS_EX_TRANSPARENT`) so mouse events pass through to the window underneath.
 pub fn set_click_through(hwnd: isize) {
-    use windows::Win32::UI::WindowsAndMessaging::{SetWindowLongPtrW, WS_EX_TRANSPARENT};
+    use windows::Win32::UI::WindowsAndMessaging::{WS_EX_TRANSPARENT};
+    use crate::longptr::{SetWindowLongPtrW};
     let h = HWND(hwnd as *mut _);
     unsafe {
         let ex = GetWindowLongPtrW(h, GWL_EXSTYLE) as u32;

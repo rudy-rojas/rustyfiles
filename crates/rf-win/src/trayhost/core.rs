@@ -507,7 +507,9 @@ mod tests {
         let b = icon_block(Nim::Add, 1, 1, nif::MESSAGE | nif::ICON, 0xFFFF_FF00);
         r.core.on_copydata(DW_NOTIFY_ICON, &b, raw());
         let log = r.log.lock().clone();
-        assert_eq!(log, vec!["relay".to_string(), "pixels 0xffffffffffffff00".to_string()], "Explorer first, then our own reading");
+        // (the handle is printed at the width of an isize: 16 digits on 64-bit, 8 on the 32-bit x86 build)
+        let pixels = if cfg!(target_pointer_width = "64") { "pixels 0xffffffffffffff00" } else { "pixels 0xffffff00" };
+        assert_eq!(log, vec!["relay".to_string(), pixels.to_string()], "Explorer first, then our own reading");
         let snap = r.core.shared.snapshot();
         assert_eq!(snap.icons.len(), 1);
         assert_eq!(snap.icons[0].image.as_ref().map(|i| (i.width, i.height)), Some((16, 16)));

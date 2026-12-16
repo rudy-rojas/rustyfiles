@@ -129,7 +129,7 @@ pub fn set_enabled(name: &str, on: bool) -> Outcome {
         if let Err(e) = ShellExecuteExW(&mut info) {
             return if e.code() == ERROR_CANCELLED.to_hresult() { Outcome::Declined } else { Outcome::Failed };
         }
-        if info.hProcess.is_invalid() {
+        if { info.hProcess }.is_invalid() {
             return Outcome::Failed;
         }
         let waited = WaitForSingleObject(info.hProcess, 30_000);

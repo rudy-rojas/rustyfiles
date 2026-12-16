@@ -209,7 +209,8 @@ fn window_rect(hwnd: HWND) -> Option<Rect> {
 
 /// One look at the keyboard ([`Reading`]). `None` when no window is in front for the moment.
 pub fn read() -> Option<Reading> {
-    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId};
+    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetForegroundWindow, GetWindowThreadProcessId};
+    use crate::longptr::{GetWindowLongPtrW};
     let (window, layout) = crate::inputlang::of_foreground()?;
     let passing = unsafe {
         let fg = GetForegroundWindow();
@@ -233,7 +234,8 @@ pub fn caret(window: isize) -> Option<Rect> {
 /// device px all speak of the same coordinates whatever the program's DPI awareness is.
 fn win32_caret(window: isize) -> Option<Rect> {
     use windows::Win32::Graphics::Gdi::ClientToScreen;
-    use windows::Win32::UI::HiDpi::{GetWindowDpiAwarenessContext, LogicalToPhysicalPointForPerMonitorDPI, SetThreadDpiAwarenessContext};
+    use windows::Win32::UI::HiDpi::{LogicalToPhysicalPointForPerMonitorDPI};
+    use crate::dpicompat::{SetThreadDpiAwarenessContext, GetWindowDpiAwarenessContext};
     use windows::Win32::UI::WindowsAndMessaging::{GUITHREADINFO, GetGUIThreadInfo, GetWindowThreadProcessId};
     let h = hwnd_of(window);
     unsafe {

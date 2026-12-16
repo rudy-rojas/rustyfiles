@@ -441,8 +441,12 @@ mod tests {
         assert!(uid_fits_v4(0));
         // a high id never leaks into the event word
         assert_eq!(unpack_lparam_v4(pack_lparam_v4(0xFFFF_FFFF, 0xFFFF_FFFF)), (0xFFFF, 0xFFFF));
-        // and the result is non-negative, like MAKELPARAM
+        // and the result is non-negative, like MAKELPARAM on 64-bit (on 32-bit x86 an LPARAM is 32 bits: 0xFFFFFFFF is -1 there,
+        // as Windows' own MAKELPARAM gives)
+        #[cfg(target_pointer_width = "64")]
         assert!(pack_lparam_v4(0xFFFF, 0xFFFF) > 0);
+        #[cfg(target_pointer_width = "32")]
+        assert_eq!(pack_lparam_v4(0xFFFF, 0xFFFF), -1);
     }
 
     #[test]

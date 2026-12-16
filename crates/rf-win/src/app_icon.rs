@@ -110,8 +110,9 @@ pub fn apply_to_windows(wanted: Option<&str>) -> usize {
     use windows::core::BOOL;
     use windows::Win32::System::Threading::GetCurrentProcessId;
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GCLP_HICON, GCLP_HICONSM, GetClassNameW, GetWindowThreadProcessId, ICON_BIG, ICON_SMALL, SMTO_ABORTIFHUNG, SendMessageTimeoutW, SetClassLongPtrW, WM_SETICON,
+        EnumWindows, GCLP_HICON, GCLP_HICONSM, GetClassNameW, GetWindowThreadProcessId, ICON_BIG, ICON_SMALL, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_SETICON,
     };
+    use crate::longptr::{SetClassLongPtrW};
     unsafe extern "system" fn cb(h: HWND, l: LPARAM) -> BOOL {
         let out = unsafe { &mut *(l.0 as *mut Vec<isize>) };
         let mut pid = 0u32;

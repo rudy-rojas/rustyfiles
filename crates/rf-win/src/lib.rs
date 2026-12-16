@@ -3,6 +3,8 @@
 //! Every function here may block (disk, network, shell extensions). Never call them on the UI thread.
 
 pub mod accent;
+pub mod longptr;
+pub mod dpicompat;
 pub mod activate;
 pub mod appvolume;
 pub mod tr;

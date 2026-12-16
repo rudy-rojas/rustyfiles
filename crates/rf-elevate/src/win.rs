@@ -967,7 +967,7 @@ pub fn run_elevated(helper: &Path, args: &str) -> PromptResult {
     if let Err(e) = unsafe { ShellExecuteExW(&mut info) } {
         return if e.code() == ERROR_CANCELLED.to_hresult() { PromptResult::Declined } else { PromptResult::NotStarted };
     }
-    if info.hProcess.is_invalid() {
+    if { info.hProcess }.is_invalid() {
         return PromptResult::NotStarted;
     }
     let mut code = exit::FAILED;

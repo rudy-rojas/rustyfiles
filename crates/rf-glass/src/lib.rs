@@ -64,6 +64,8 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 
 mod capture;
+mod longptr;
+mod dpicompat;
 #[doc(hidden)]
 pub mod check;
 mod cover;

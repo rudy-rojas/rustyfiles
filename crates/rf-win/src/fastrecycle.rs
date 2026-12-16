@@ -381,7 +381,7 @@ mod tests {
             .open(r"Software\Microsoft\Windows\CurrentVersion\Explorer\CLSID\{645FF040-5081-101B-9F08-00AA002F954E}\DefaultIcon")
             .unwrap();
         let (now, full, empty) = (key.get_string("").unwrap(), key.get_string("full").unwrap(), key.get_string("empty").unwrap());
-        assert_eq!(now.to_lowercase(), if q.i64NumItems > 0 { full } else { empty }.to_lowercase(), "{} items", q.i64NumItems);
+        assert_eq!(now.to_lowercase(), if q.i64NumItems > 0 { full } else { empty }.to_lowercase(), "{} items", { q.i64NumItems });
     }
 
     /// a private security report: only a bin owned by its user (or the system) is used directly.

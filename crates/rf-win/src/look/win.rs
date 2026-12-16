@@ -4,9 +4,10 @@ use windows::Win32::Foundation::{HWND, POINT};
 use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromPoint, MonitorFromWindow};
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, GWL_EXSTYLE, GWLP_HWNDPARENT, GetCursorPos, GetWindowLongPtrW, HWND_NOTOPMOST, HWND_TOPMOST, IsZoomed, SWP_FRAMECHANGED, SWP_NOACTIVATE,
-    SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowLongPtrW, SetWindowPos, WINDOW_STYLE, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+    CreateWindowExW, GWL_EXSTYLE, GWLP_HWNDPARENT, GetCursorPos, HWND_NOTOPMOST, HWND_TOPMOST, IsZoomed, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+    SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetWindowPos, WINDOW_STYLE, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
 };
+use crate::longptr::{GetWindowLongPtrW, SetWindowLongPtrW};
 use windows::core::PCWSTR;
 
 fn h(hwnd: isize) -> HWND {

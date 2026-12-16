@@ -9,3 +9,7 @@ rustflags = ["-C", "target-feature=+crt-static"]
 
 [target.aarch64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# Windows 10 LTSC 2015 (build 10240) on 32-bit x86: the same static C runtime, so the program starts on a bare LTSC install.
+[target.i686-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

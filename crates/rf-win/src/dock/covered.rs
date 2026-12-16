@@ -10,9 +10,10 @@
 use windows::Win32::Foundation::{HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAttribute};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GW_OWNER, GWL_EXSTYLE, GetClassNameW, GetWindow, GetWindowLongPtrW, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
+    EnumWindows, GW_OWNER, GWL_EXSTYLE, GetClassNameW, GetWindow, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
     WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
+use crate::longptr::{GetWindowLongPtrW};
 use windows::core::BOOL;
 
 use super::layout::Rect;

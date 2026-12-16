@@ -136,7 +136,8 @@ pub fn is_capture_window(hwnd: isize) -> bool {
 pub fn is_capture_overlay(hwnd: isize) -> bool {
     use windows::Win32::Foundation::{HWND, RECT};
     use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
-    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetWindowLongPtrW, GetWindowRect, WS_EX_TOPMOST};
+    use windows::Win32::UI::WindowsAndMessaging::{GWL_EXSTYLE, GetWindowRect, WS_EX_TOPMOST};
+    use crate::longptr::{GetWindowLongPtrW};
     if !is_capture_window(hwnd) {
         return false;
     }
@@ -271,7 +272,8 @@ pub fn same_app_fullscreen_behind(behind: &[BehindWindow]) -> bool {
 pub(crate) fn window_info(h: windows::Win32::Foundation::HWND) -> Option<Foreground> {
     use windows::Win32::Foundation::RECT;
     use windows::Win32::System::Threading::GetCurrentProcessId;
-    use windows::Win32::UI::WindowsAndMessaging::{GWL_STYLE, GetClassNameW, GetWindowLongPtrW, GetWindowRect, GetWindowThreadProcessId};
+    use windows::Win32::UI::WindowsAndMessaging::{GWL_STYLE, GetClassNameW, GetWindowRect, GetWindowThreadProcessId};
+    use crate::longptr::{GetWindowLongPtrW};
     if h.0.is_null() {
         return None;
     }
@@ -375,9 +377,10 @@ fn is_popup_of_fullscreen(hwnd: windows::Win32::Foundation::HWND, monitor: Rect)
     use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
     use windows::Win32::System::Threading::GetCurrentProcessId;
     use windows::Win32::UI::WindowsAndMessaging::{
-        GW_HWNDNEXT, GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GetClassNameW, GetWindow, GetWindowLongPtrW, GetWindowRect,
+        GW_HWNDNEXT, GW_OWNER, GWL_EXSTYLE, GWL_STYLE, GetClassNameW, GetWindow, GetWindowRect,
         GetWindowThreadProcessId, IsIconic, IsWindowVisible, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
     };
+    use crate::longptr::{GetWindowLongPtrW};
 
     if hwnd.0.is_null() {
         return false;
@@ -482,9 +485,10 @@ fn topmost_on_monitor(monitor: Rect) -> bool {
     use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
     use windows::Win32::System::Threading::GetCurrentProcessId;
     use windows::Win32::UI::WindowsAndMessaging::{
-        GW_HWNDNEXT, GW_OWNER, GWL_EXSTYLE, GetTopWindow, GetWindow, GetWindowLongPtrW, GetWindowRect,
+        GW_HWNDNEXT, GW_OWNER, GWL_EXSTYLE, GetTopWindow, GetWindow, GetWindowRect,
         GetWindowThreadProcessId, IsIconic, IsWindowVisible, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
     };
+    use crate::longptr::{GetWindowLongPtrW};
 
     let own_pid = unsafe { GetCurrentProcessId() };
 

@@ -227,7 +227,7 @@ fn run(tx: Sender<u16>, ready: Sender<Result<isize, String>>) {
             let _ = ready.send(Err("RegisterShellHookWindow failed".into()));
             return;
         }
-        let ptr = windows::Win32::UI::WindowsAndMessaging::GetWindowLongPtrW(hwnd, windows::Win32::UI::WindowsAndMessaging::GWLP_USERDATA) as *mut State;
+        let ptr = crate::longptr::GetWindowLongPtrW(hwnd, windows::Win32::UI::WindowsAndMessaging::GWLP_USERDATA) as *mut State;
         if !ptr.is_null() {
             ensure_taskman(&mut *ptr, false);
         }
@@ -368,8 +368,9 @@ unsafe fn ensure_taskman(state: &mut State, reclaim: bool) {
 unsafe extern "system" fn wndproc(hwnd: windows::Win32::Foundation::HWND, msg: u32, wp: windows::Win32::Foundation::WPARAM, lp: windows::Win32::Foundation::LPARAM) -> windows::Win32::Foundation::LRESULT {
     use windows::Win32::Foundation::LRESULT;
     use windows::Win32::UI::WindowsAndMessaging::{
-        CREATESTRUCTW, DefWindowProcW, DeregisterShellHookWindow, DestroyWindow, GWLP_USERDATA, GetWindowLongPtrW, PostQuitMessage, SetWindowLongPtrW, WM_CLOSE, WM_DESTROY, WM_NCCREATE,
+        CREATESTRUCTW, DefWindowProcW, DeregisterShellHookWindow, DestroyWindow, GWLP_USERDATA, PostQuitMessage, WM_CLOSE, WM_DESTROY, WM_NCCREATE,
     };
+    use crate::longptr::{GetWindowLongPtrW, SetWindowLongPtrW};
     unsafe {
         if msg == WM_NCCREATE {
             let cs = &*(lp.0 as *const CREATESTRUCTW);

@@ -88,7 +88,7 @@ pub fn delete_elevated(paths: &[PathBuf]) -> Outcome {
             log::warn!("shared desktop: the elevated delete could not start: {e}");
             return Outcome::Failed;
         }
-        if info.hProcess.is_invalid() {
+        if { info.hProcess }.is_invalid() {
             return Outcome::Failed;
         }
         let waited = WaitForSingleObject(info.hProcess, 60_000);

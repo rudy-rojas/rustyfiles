@@ -89,8 +89,9 @@ fn object_name(h: HANDLE) -> Option<String> {
         return None;
     }
     let bytes = buf[0] as usize;
-    // (the header is 16 bytes on a 64-bit system: two lengths, padding, the pointer)
-    let first = 16 / 2;
+    // (the header is two lengths, padding and a pointer: 16 bytes on a 64-bit system, 8 on the 32-bit x86 build; it was taken
+    // for 16 everywhere, and the 32-bit build read the name from 4 letters in)
+    let first = 2 * std::mem::size_of::<usize>() / 2;
     (bytes > 0 && first + bytes / 2 <= buf.len()).then(|| String::from_utf16_lossy(&buf[first..first + bytes / 2]))
 }
 

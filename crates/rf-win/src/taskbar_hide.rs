@@ -482,9 +482,10 @@ unsafe fn sync_timer(hwnd: HWND, ctx: &Ctx) {
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     use windows::Win32::UI::WindowsAndMessaging::{
-        CREATESTRUCTW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GetWindowLongPtrW, KillTimer, PostQuitMessage, SetTimer, SetWindowLongPtrW, WM_DESTROY, WM_DISPLAYCHANGE, WM_ENDSESSION, WM_NCCREATE,
+        CREATESTRUCTW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, KillTimer, PostQuitMessage, SetTimer, WM_DESTROY, WM_DISPLAYCHANGE, WM_ENDSESSION, WM_NCCREATE,
         WM_SETTINGCHANGE, WM_TIMER,
     };
+    use crate::longptr::{GetWindowLongPtrW, SetWindowLongPtrW};
     const SPI_SETWORKAREA: usize = 0x002F;
     // SAFETY: the Ctx pointer is set in WM_NCCREATE from the creation parameter and freed in WM_DESTROY, on this thread only.
     unsafe {
@@ -619,7 +620,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) 
 
 fn run_thread(ctx: Box<Ctx>, tx: Sender<Result<isize, String>>) {
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-    use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetThreadDpiAwarenessContext};
+    use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2};
+    use crate::dpicompat::{SetThreadDpiAwarenessContext};
     use windows::Win32::UI::WindowsAndMessaging::{CreateWindowExW, DispatchMessageW, GetMessageW, MSG, RegisterClassExW, TranslateMessage, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP};
     use windows::core::w;
     // SAFETY: standard window-class registration, creation and message loop on this thread.

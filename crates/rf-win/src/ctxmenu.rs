@@ -497,7 +497,7 @@ fn unplate_app_icons(items: &mut [ShellItem], ext: &str) {
     if items.iter().any(|it| it.verb.eq_ignore_ascii_case("openas")) && items.iter().any(|it| it.icon.as_ref().is_some_and(is_opaque)) {
         let locations = open_with_icon_locations(ext);
         // (the menu draws its icons 16 px big: the file for the system's scale, so that it is not blown up from 16 px)
-        let px = (16 * unsafe { windows::Win32::UI::HiDpi::GetDpiForSystem() }.max(96)).div_ceil(96);
+        let px = (16 * unsafe { crate::dpicompat::GetDpiForSystem() }.max(96)).div_ceil(96);
         for it in items.iter_mut().filter(|it| it.icon.as_ref().is_some_and(is_opaque)) {
             let Some((family, file)) = locations.get(&it.label).and_then(|l| package_icon_file(l)) else { continue };
             // (straight alpha, as the PNG has it: what the menu's renderer blends)

@@ -19,8 +19,8 @@ use windows::Win32::Graphics::Gdi::{
     DISPLAY_DEVICEW, EnumDisplayDevicesW, EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFO, MONITORINFOEXW,
 };
 use windows::Win32::UI::HiDpi::{
-    DPI_AWARENESS_CONTEXT, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, SetProcessDpiAwarenessContext, SetThreadDpiAwarenessContext,
-};
+    DPI_AWARENESS_CONTEXT, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, GetDpiForMonitor, MDT_EFFECTIVE_DPI, };
+use crate::dpicompat::{SetThreadDpiAwarenessContext, SetProcessDpiAwarenessContext};
 use windows::Win32::UI::WindowsAndMessaging::EDD_GET_DEVICE_INTERFACE_NAME;
 use windows::core::{BOOL, PCWSTR};
 
@@ -166,7 +166,8 @@ mod tests {
 
     #[test]
     fn listing_monitors_restores_the_thread_dpi_context() {
-        use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, DPI_AWARENESS_CONTEXT_UNAWARE, GetThreadDpiAwarenessContext};
+        use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_UNAWARE};
+        use crate::dpicompat::{AreDpiAwarenessContextsEqual, GetThreadDpiAwarenessContext};
         let before = unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE) };
         let ms = list();
         let after = unsafe { GetThreadDpiAwarenessContext() };
