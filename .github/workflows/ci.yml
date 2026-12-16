@@ -69,6 +69,39 @@ jobs:
             LICENSE
           if-no-files-found: error
 
+  build-x86-ltsc2015:
+    # Windows 10 LTSC 2015 (build 10240) on 32-bit x86: cross-compiled on the x64 runner, then every exe and dll is checked for a
+    # Windows function newer than build 10240 (such an import stops the program from starting at all). See docs/ltsc2015.md.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i686-pc-windows-msvc
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-x86
+          save-if: false
+      - name: Release build (x86)
+        run: cargo build --release --locked --target i686-pc-windows-msvc -p rf-app -p rf-dialog -p rf-shellguard -p rf-elevate -p rf-launcher
+      - name: Windows 10 build 10240 import check
+        shell: bash
+        run: |
+          cd target/i686-pc-windows-msvc/release
+          python ../../../tools/ltsc2015/api_floor.py --floor 10240 rustyfiles.exe directlook.exe rustyfiles-shellguard.exe rustyfiles-elevated.exe rustyfiles-launcher.exe rustyfiles_dialog.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rustyfiles-x86-ltsc2015
+          path: |
+            target/i686-pc-windows-msvc/release/rustyfiles.exe
+            target/i686-pc-windows-msvc/release/directlook.exe
+            target/i686-pc-windows-msvc/release/rustyfiles-shellguard.exe
+            target/i686-pc-windows-msvc/release/rustyfiles-elevated.exe
+            target/i686-pc-windows-msvc/release/rustyfiles-launcher.exe
+            target/i686-pc-windows-msvc/release/rustyfiles_dialog.dll
+            LICENSE
+          if-no-files-found: error
+
   check-linux:
     runs-on: ubuntu-latest
     steps:
